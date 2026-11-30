@@ -1,6 +1,5 @@
 #include "chaining.h"
 
-#include <limits>
 #include <utility>
 
 using namespace std;
@@ -17,25 +16,30 @@ Chaining::Chaining(const Chaining& other) : Chaining(other.capacity) {
       filter.add(node->key);
     }
   }
+
   size = other.size;
 }
 
 Chaining& Chaining::operator=(const Chaining& other) {
   if (this == &other) return *this;
+
   Chaining copy(other);
   swapWith(copy);
+
   return *this;
 }
 
 Chaining::~Chaining() {
   for (size_t i = 0; i < capacity; ++i) {
     Node* current = buckets[i];
+
     while (current != nullptr) {
       Node* next = current->next;
       delete current;
       current = next;
     }
   }
+
   delete[] buckets;
 }
 
@@ -48,64 +52,86 @@ void Chaining::swapWith(Chaining& other) {
 
 size_t Chaining::hashIndex(const string& key, size_t capacity) const {
   size_t hash = 0;
+
   for (unsigned char symbol : key) hash = hash * 31 + symbol;
+
   return hash % capacity;
 }
 
 bool Chaining::contains(const string& key) const {
   if (!filter.mightContain(key)) return false;
+
   const Node* current = buckets[hashIndex(key, capacity)];
+
   while (current != nullptr) {
     if (current->key == key) return true;
+
     current = current->next;
   }
+
   return false;
 }
 
 bool Chaining::rehash() {
-  if (capacity > numeric_limits<size_t>::max() / 32) return false;
+  size_t bitCount = capacity * 32;
+
+  if (bitCount / 32 != capacity) return false;
+
   Chaining expanded(capacity * 2);
+
   for (size_t i = 0; i < capacity; ++i) {
     while (buckets[i] != nullptr) {
       Node* node = buckets[i];
+
       buckets[i] = node->next;
       size_t index = hashIndex(node->key, expanded.capacity);
+
       node->next = expanded.buckets[index];
       expanded.buckets[index] = node;
       expanded.filter.add(node->key);
     }
   }
+
   expanded.size = size;
   swapWith(expanded);
+
   return true;
 }
 
 bool Chaining::add(const string& key) {
   if (contains(key)) return false;
   if (size + 1 > capacity * 3 / 4 && !rehash()) return false;
+
   size_t index = hashIndex(key, capacity);
+
   buckets[index] = new Node{key, buckets[index]};
   ++size;
   filter.add(key);
+
   return true;
 }
 
 bool Chaining::remove(const string& key) {
   if (!filter.mightContain(key)) return false;
+
   size_t index = hashIndex(key, capacity);
   Node* previous = nullptr;
   Node* current = buckets[index];
+
   while (current != nullptr && current->key != key) {
     previous = current;
     current = current->next;
   }
+
   if (current == nullptr) return false;
   if (previous == nullptr) {
     buckets[index] = current->next;
   } else {
     previous->next = current->next;
   }
+
   delete current;
   --size;
+
   return true;
 }

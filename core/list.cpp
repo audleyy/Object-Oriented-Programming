@@ -19,6 +19,7 @@ List& List::operator=(const List& other) {
   List copy(other);
   swap(head, copy.head);
   swap(tail, copy.tail);
+
   return *this;
 }
 
@@ -30,16 +31,19 @@ List::Node* List::findNode(const string& value) const {
   for (Node* current = head; current != nullptr; current = current->next) {
     if (current->value == value) return current;
   }
+
   return nullptr;
 }
 
 void List::insertBetween(Node* previous, Node* next, const string& value) {
   Node* node = new Node{value, next, previous};
+
   if (previous != nullptr) {
     previous->next = node;
   } else {
     head = node;
   }
+
   if (next != nullptr) {
     next->prev = node;
   } else {
@@ -57,17 +61,21 @@ void List::addTail(const string& value) {
 
 bool List::addBefore(const string& target, const string& value) {
   Node* node = findNode(target);
+
   if (node == nullptr) return false;
 
   insertBetween(node->prev, node, value);
+
   return true;
 }
 
 bool List::addAfter(const string& target, const string& value) {
   Node* node = findNode(target);
+
   if (node == nullptr) return false;
 
   insertBetween(node, node->next, value);
+
   return true;
 }
 
@@ -77,11 +85,13 @@ void List::deleteNode(Node* node) {
   } else {
     head = node->next;
   }
+
   if (node->next != nullptr) {
     node->next->prev = node->prev;
   } else {
     tail = node->prev;
   }
+
   delete node;
 }
 
@@ -89,6 +99,7 @@ bool List::delHead() {
   if (head == nullptr) return false;
 
   deleteNode(head);
+
   return true;
 }
 
@@ -96,53 +107,82 @@ bool List::delTail() {
   if (tail == nullptr) return false;
 
   deleteNode(tail);
+
   return true;
 }
 
 bool List::delBefore(const string& target) {
   Node* node = findNode(target);
+
   if (node == nullptr || node->prev == nullptr) return false;
 
   deleteNode(node->prev);
+
   return true;
 }
 
 bool List::delAfter(const string& target) {
   Node* node = findNode(target);
+
   if (node == nullptr || node->next == nullptr) return false;
 
   deleteNode(node->next);
+
   return true;
 }
 
 bool List::delCurrent(const string& target) {
   Node* node = findNode(target);
+
   if (node == nullptr) return false;
 
   deleteNode(node);
+
   return true;
 }
 
-void List::printRegular() const {
+string List::toString() const {
+  string result;
+
   for (const Node* current = head; current != nullptr; current = current->next) {
-    cout << current->value << ' ';
+    result += current->value + ' ';
   }
-  cout << '\n';
+
+  return result + '\n';
+}
+
+void List::printRegular() const {
+  cout << toString();
+}
+
+string List::toReverseString() const {
+  string result;
+
+  for (const Node* current = tail; current != nullptr; current = current->prev) {
+    result += current->value + ' ';
+  }
+
+  return result + '\n';
 }
 
 void List::printReverse() const {
-  for (const Node* current = tail; current != nullptr; current = current->prev) {
-    cout << current->value << ' ';
-  }
-  cout << '\n';
+  cout << toReverseString();
 }
 
-void List::printIndex(int index) const {
-  if (index < 0) return;
+string List::indexString(int index) const {
+  if (index < 0) return "";
 
   const Node* current = head;
+
   for (int i = 0; i < index && current != nullptr; ++i) {
     current = current->next;
   }
-  if (current != nullptr) cout << current->value << '\n';
+
+  if (current == nullptr) return "";
+
+  return current->value + '\n';
+}
+
+void List::printIndex(int index) const {
+  cout << indexString(index);
 }

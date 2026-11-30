@@ -1,16 +1,18 @@
 package core
 
-import "math"
-
 type HashTable interface {
+  Serializable
   Add(key string) bool
   Contains(key string) bool
   Remove(key string) bool
 }
 
 func doubledCapacity(capacity int) int {
-  if capacity <= 0 || capacity > math.MaxInt/32 {
+  bitCount := capacity * 32
+
+  if capacity <= 0 || bitCount / 32 != capacity {
     return 0
   }
+
   return capacity * 2
 }

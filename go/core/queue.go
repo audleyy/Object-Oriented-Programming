@@ -18,14 +18,17 @@ func NewQueue() *Queue {
 
 func (queue *Queue) Clone() *Queue {
   result := NewQueue()
+
   for current := queue.head; current != nil; current = current.next {
     result.Enqueue(current.value)
   }
+
   return result
 }
 
 func (queue *Queue) Enqueue(value string) {
   newNode := &queueNode{value, nil}
+
   if queue.tail == nil {
     queue.head = newNode
   } else {
@@ -41,16 +44,24 @@ func (queue *Queue) Dequeue() bool {
   }
 
   queue.head = queue.head.next
+
   if queue.head == nil {
     queue.tail = nil
   }
+
   return true
 }
 
-func (queue *Queue) Print() {
+func (queue *Queue) ToString() string {
+  result := ""
+
   for current := queue.head; current != nil; current = current.next {
-    fmt.Printf("%s ", current.value)
+    result += current.value + " "
   }
 
-  fmt.Println()
+  return result + "\n"
+}
+
+func (queue *Queue) Print() {
+  fmt.Print(queue.ToString())
 }

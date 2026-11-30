@@ -19,6 +19,7 @@ Queue& Queue::operator=(const Queue& other) {
   Queue copy(other);
   swap(head, copy.head);
   swap(tail, copy.tail);
+
   return *this;
 }
 
@@ -28,11 +29,13 @@ Queue::~Queue() {
 
 void Queue::enqueue(const string& value) {
   Node* newNode = new Node{value, nullptr};
+
   if (tail == nullptr) {
     head = newNode;
   } else {
     tail->next = newNode;
   }
+
   tail = newNode;
 }
 
@@ -40,16 +43,26 @@ bool Queue::dequeue() {
   if (head == nullptr) return false;
 
   Node* toDelete = head;
+
   head = head->next;
+
   if (head == nullptr) tail = nullptr;
 
   delete toDelete;
+
   return true;
 }
 
-void Queue::print() const {
+string Queue::toString() const {
+  string result;
+
   for (const Node* current = head; current != nullptr; current = current->next) {
-    cout << current->value << ' ';
+    result += current->value + ' ';
   }
-  cout << '\n';
+
+  return result + '\n';
+}
+
+void Queue::print() const {
+  cout << toString();
 }

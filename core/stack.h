@@ -2,10 +2,11 @@
 #define LAB3_STACK_H
 
 #include <string>
+#include "serializable.h"
 
-using std::string;
+using namespace std;
 
-class Stack {
+class Stack : public ISerializable {
 private:
   struct Node {
     string value;
@@ -23,7 +24,11 @@ public:
   bool isEmpty() const;
   void push(const string& value);
   bool pop();
+  string toString() const;
   void print() const;
+
+  bool serialize(const string& filename) const override;
+  bool deserialize(const string& filename) override;
 };
 
 #endif

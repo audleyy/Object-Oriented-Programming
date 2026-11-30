@@ -2,10 +2,11 @@
 #define LAB3_ARRAY_H
 
 #include <string>
+#include "serializable.h"
 
-using std::string;
+using namespace std;
 
-class Array {
+class Array : public ISerializable {
 private:
   bool isValidIndex(int index) const;
   void insertAt(int index, const string& value);
@@ -25,7 +26,11 @@ public:
   void remove(int index);
   void replace(int index, const string& value);
   int length() const;
+  string toString() const;
   void print() const;
+
+  bool serialize(const string& filename) const override;
+  bool deserialize(const string& filename) override;
 };
 
 #endif

@@ -9,13 +9,16 @@ Stack::Stack() : head(nullptr) {}
 
 Stack::Stack(const Stack& other) : Stack() {
   Node* last = nullptr;
+
   for (const Node* current = other.head; current != nullptr; current = current->next) {
     Node* newNode = new Node{current->value, nullptr};
+
     if (last == nullptr) {
       head = newNode;
     } else {
       last->next = newNode;
     }
+
     last = newNode;
   }
 }
@@ -25,6 +28,7 @@ Stack& Stack::operator=(const Stack& other) {
 
   Stack copy(other);
   swap(head, copy.head);
+
   return *this;
 }
 
@@ -44,14 +48,24 @@ bool Stack::pop() {
   if (isEmpty()) return false;
 
   Node* toDelete = head;
+
   head = head->next;
+
   delete toDelete;
+
   return true;
 }
 
-void Stack::print() const {
+string Stack::toString() const {
+  string result;
+
   for (const Node* current = head; current != nullptr; current = current->next) {
-    cout << current->value << ' ';
+    result += current->value + ' ';
   }
-  cout << '\n';
+
+  return result + '\n';
+}
+
+void Stack::print() const {
+  cout << toString();
 }

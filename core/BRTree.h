@@ -1,9 +1,13 @@
 #ifndef LAB3_BRTREE_H
 #define LAB3_BRTREE_H
 
+#include <string>
+#include <fstream>
+#include "serializable.h"
 
+using namespace std;
 
-class RedBlackTree {
+class RedBlackTree : public ISerializable {
 private:
   struct Node {
     int value;
@@ -22,8 +26,11 @@ private:
   bool removeRecursive(Node*& subtreeRoot, int value, bool& blackHeightDecreased);
   void copySubtree(Node*& destination, const Node* source);
   void deleteSubtree(Node* node);
-  void printSubtree(const Node* node) const;
-  int blackHeight(const Node* node, long long min, long long max) const;
+  void appendSubtree(const Node* node, string& result) const;
+  int blackHeight(const Node* node, const int* min, const int* max) const;
+
+  bool writeSubtree(ostream& file, const Node* node) const;
+  bool readSubtree(istream& file, Node*& node, int depth);
 
   Node* root;
 
@@ -36,8 +43,12 @@ public:
   bool insert(int value);
   bool remove(int value);
   bool contains(int value) const;
+  string toString() const;
   void print() const;
   bool valid() const;
+
+  bool serialize(const string& filename) const override;
+  bool deserialize(const string& filename) override;
 };
 
 #endif

@@ -2,10 +2,11 @@
 #define LAB3_QUEUE_H
 
 #include <string>
+#include "serializable.h"
 
-using std::string;
+using namespace std;
 
-class Queue {
+class Queue : public ISerializable {
 private:
   struct Node {
     string value;
@@ -23,7 +24,11 @@ public:
 
   void enqueue(const string& value);
   bool dequeue();
+  string toString() const;
   void print() const;
+
+  bool serialize(const string& filename) const override;
+  bool deserialize(const string& filename) override;
 };
 
 #endif

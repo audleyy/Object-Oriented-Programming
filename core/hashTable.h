@@ -2,10 +2,11 @@
 #define LAB3_HASH_TABLE_H
 
 #include <string>
+#include "serializable.h"
 
-using std::string;
+using namespace std;
 
-class IHashTable {
+class IHashTable : public ISerializable {
 public:
   virtual ~IHashTable() = default;
   virtual bool add(const string& key) = 0;

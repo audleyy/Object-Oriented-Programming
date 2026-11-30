@@ -4,6 +4,8 @@
 #include "bloom.h"
 #include "hashTable.h"
 
+using namespace std;
+
 class Chaining : public IHashTable {
 private:
   struct Node {
@@ -30,6 +32,9 @@ public:
   bool add(const string& key) override;
   bool contains(const string& key) const override;
   bool remove(const string& key) override;
+
+  bool serialize(const string& filename) const override;
+  bool deserialize(const string& filename) override;
 };
 
 #endif

@@ -1,9 +1,6 @@
 package core
 
-import (
-  "fmt"
-  "math"
-)
+import "fmt"
 
 type Array struct {
   data []string
@@ -16,12 +13,14 @@ func NewArray() *Array {
 
 func (arr *Array) Clone() *Array {
   result := NewArray()
+
   result.size = arr.size
   result.data = make([]string, arr.size)
 
   for i := 0; i < arr.size; i++ {
     result.data[i] = arr.data[i]
   }
+
   return result
 }
 
@@ -30,10 +29,6 @@ func (arr *Array) isValidIndex(index int) bool {
 }
 
 func (arr *Array) insertAt(index int, value string) {
-  if arr.size == math.MaxInt {
-    panic("Array is too large")
-  }
-
   newData := make([]string, arr.size+1)
 
   for i := 0; i < index; i++ {
@@ -64,6 +59,7 @@ func (arr *Array) Get(index int) string {
   if !arr.isValidIndex(index) {
     return ""
   }
+
   return arr.data[index]
 }
 
@@ -79,6 +75,7 @@ func (arr *Array) Remove(index int) {
   }
 
   newData := make([]string, arr.size-1)
+
   for i := 0; i < index; i++ {
     newData[i] = arr.data[i]
   }
@@ -101,10 +98,16 @@ func (arr *Array) Length() int {
   return arr.size
 }
 
-func (arr *Array) Print() {
+func (arr *Array) ToString() string {
+  result := ""
+
   for i := 0; i < arr.size; i++ {
-    fmt.Printf("%s ", arr.data[i])
+    result += arr.data[i] + " "
   }
 
-  fmt.Println()
+  return result + "\n"
+}
+
+func (arr *Array) Print() {
+  fmt.Print(arr.ToString())
 }

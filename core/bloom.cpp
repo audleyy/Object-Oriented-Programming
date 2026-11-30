@@ -6,6 +6,7 @@ using namespace std;
 
 BloomFilter::BloomFilter(size_t bitCount) : bitCount(bitCount), bits(nullptr) {
   if (bitCount == 0) return;
+
   bits = new bool[bitCount]{};
 }
 
@@ -15,8 +16,10 @@ BloomFilter::BloomFilter(const BloomFilter& other) : BloomFilter(other.bitCount)
 
 BloomFilter& BloomFilter::operator=(const BloomFilter& other) {
   if (this == &other) return *this;
+
   BloomFilter copy(other);
   swapWith(copy);
+
   return *this;
 }
 
@@ -32,6 +35,7 @@ void BloomFilter::swapWith(BloomFilter& other) noexcept {
 void BloomFilter::calculateHashes(const string& key, size_t& first, size_t& second) const {
   first = 0;
   second = 0;
+
   for (unsigned char symbol : key) {
     first = first * 31 + symbol;
     second = second * 37 + symbol;
@@ -43,8 +47,10 @@ void BloomFilter::calculateHashes(const string& key, size_t& first, size_t& seco
 
 void BloomFilter::add(const string& key) {
   if (bitCount == 0) return;
+
   size_t first, second;
   calculateHashes(key, first, second);
+
   for (size_t i = 0; i < 3; ++i) {
     bits[(first + i * second) % bitCount] = true;
   }
@@ -52,10 +58,13 @@ void BloomFilter::add(const string& key) {
 
 bool BloomFilter::mightContain(const string& key) const {
   if (bitCount == 0) return false;
+
   size_t first, second;
   calculateHashes(key, first, second);
+
   for (size_t i = 0; i < 3; ++i) {
     if (!bits[(first + i * second) % bitCount]) return false;
   }
+
   return true;
 }

@@ -2,10 +2,11 @@
 #define LAB3_LIST_H
 
 #include <string>
+#include "serializable.h"
 
-using std::string;
+using namespace std;
 
-class List {
+class List : public ISerializable {
 private:
   struct Node {
     string value;
@@ -35,9 +36,15 @@ public:
   bool delBefore(const string& target);
   bool delAfter(const string& target);
   bool delCurrent(const string& target);
+  string toReverseString() const;
+  string indexString(int index) const;
+  string toString() const;
   void printRegular() const;
   void printReverse() const;
   void printIndex(int index) const;
+
+  bool serialize(const string& filename) const override;
+  bool deserialize(const string& filename) override;
 };
 
 #endif

@@ -18,8 +18,10 @@ func NewStack() *Stack {
 func (stack *Stack) Clone() *Stack {
   result := NewStack()
   var last *stackNode
+
   for current := stack.head; current != nil; current = current.next {
     node := &stackNode{current.value, nil}
+
     if last == nil {
       result.head = node
     } else {
@@ -28,6 +30,7 @@ func (stack *Stack) Clone() *Stack {
 
     last = node
   }
+
   return result
 }
 
@@ -45,13 +48,20 @@ func (stack *Stack) Pop() bool {
   }
 
   stack.head = stack.head.next
+
   return true
 }
 
-func (stack *Stack) Print() {
+func (stack *Stack) ToString() string {
+  result := ""
+
   for current := stack.head; current != nil; current = current.next {
-    fmt.Printf("%s ", current.value)
+    result += current.value + " "
   }
 
-  fmt.Println()
+  return result + "\n"
+}
+
+func (stack *Stack) Print() {
+  fmt.Print(stack.ToString())
 }

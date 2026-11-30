@@ -1,7 +1,6 @@
 #include "array.h"
 
 #include <iostream>
-#include <limits>
 #include <stdexcept>
 #include <utility>
 
@@ -21,6 +20,7 @@ Array::Array(const Array& other) : data(nullptr), size(other.size) {
     delete[] newData;
     throw;
   }
+
   data = newData;
 }
 
@@ -30,6 +30,7 @@ Array& Array::operator=(const Array& other) {
   Array copy(other);
   swap(data, copy.data);
   swap(size, copy.size);
+
   return *this;
 }
 
@@ -42,8 +43,13 @@ bool Array::isValidIndex(int index) const {
 }
 
 void Array::insertAt(int index, const string& value) {
-  if (size == numeric_limits<int>::max()) throw length_error("Array is too large");
-  string* newData = new string[size + 1];
+  size_t newSize = size;
+  ++newSize;
+  int nextSize = newSize;
+
+  if (nextSize <= size) throw length_error("Array is too large");
+
+  string* newData = new string[newSize];
   try {
     for (int i = 0; i < index; ++i) {
       newData[i] = data[i];
@@ -61,7 +67,7 @@ void Array::insertAt(int index, const string& value) {
 
   delete[] data;
   data = newData;
-  ++size;
+  size = nextSize;
 }
 
 void Array::pushIndex(int index, const string& value) {
@@ -74,6 +80,7 @@ void Array::pushBack(const string& value) {
 
 string Array::get(int index) const {
   if (!isValidIndex(index)) return {};
+
   return data[index];
 }
 
@@ -84,6 +91,7 @@ void Array::remove(int index) {
     delete[] data;
     data = nullptr;
     size = 0;
+
     return;
   }
 
@@ -92,6 +100,7 @@ void Array::remove(int index) {
     for (int i = 0; i < index; ++i) {
       newData[i] = data[i];
     }
+
     for (int i = index + 1; i < size; ++i) {
       newData[i - 1] = data[i];
     }
@@ -113,9 +122,16 @@ int Array::length() const {
   return size;
 }
 
-void Array::print() const {
+string Array::toString() const {
+  string result;
+
   for (int i = 0; i < size; ++i) {
-    cout << data[i] << ' ';
+    result += data[i] + ' ';
   }
-  cout << '\n';
+
+  return result + '\n';
+}
+
+void Array::print() const {
+  cout << toString();
 }

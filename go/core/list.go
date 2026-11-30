@@ -19,9 +19,11 @@ func NewList() *List {
 
 func (list *List) Clone() *List {
   result := NewList()
+
   for current := list.head; current != nil; current = current.next {
     result.AddTail(current.value)
   }
+
   return result
 }
 
@@ -31,16 +33,19 @@ func (list *List) findNode(value string) *listNode {
       return current
     }
   }
+
   return nil
 }
 
 func (list *List) insertBetween(previous *listNode, next *listNode, value string) {
   node := &listNode{value, next, previous}
+
   if previous != nil {
     previous.next = node
   } else {
     list.head = node
   }
+
   if next != nil {
     next.prev = node
   } else {
@@ -54,6 +59,7 @@ func (list *List) deleteNode(node *listNode) {
   } else {
     list.head = node.next
   }
+
   if node.next != nil {
     node.next.prev = node.prev
   } else {
@@ -71,21 +77,25 @@ func (list *List) AddTail(value string) {
 
 func (list *List) AddBefore(target string, value string) bool {
   node := list.findNode(target)
+
   if node == nil {
     return false
   }
 
   list.insertBetween(node.prev, node, value)
+
   return true
 }
 
 func (list *List) AddAfter(target string, value string) bool {
   node := list.findNode(target)
+
   if node == nil {
     return false
   }
 
   list.insertBetween(node, node.next, value)
+
   return true
 }
 
@@ -95,6 +105,7 @@ func (list *List) DelHead() bool {
   }
 
   list.deleteNode(list.head)
+
   return true
 }
 
@@ -104,65 +115,92 @@ func (list *List) DelTail() bool {
   }
 
   list.deleteNode(list.tail)
+
   return true
 }
 
 func (list *List) DelBefore(target string) bool {
   node := list.findNode(target)
+
   if node == nil || node.prev == nil {
     return false
   }
 
   list.deleteNode(node.prev)
+
   return true
 }
 
 func (list *List) DelAfter(target string) bool {
   node := list.findNode(target)
+
   if node == nil || node.next == nil {
     return false
   }
 
   list.deleteNode(node.next)
+
   return true
 }
 
 func (list *List) DelCurrent(target string) bool {
   node := list.findNode(target)
+
   if node == nil {
     return false
   }
 
   list.deleteNode(node)
+
   return true
 }
 
-func (list *List) PrintRegular() {
+func (list *List) ToString() string {
+  result := ""
+
   for current := list.head; current != nil; current = current.next {
-    fmt.Printf("%s ", current.value)
+    result += current.value + " "
   }
 
-  fmt.Println()
+  return result + "\n"
+}
+
+func (list *List) PrintRegular() {
+  fmt.Print(list.ToString())
+}
+
+func (list *List) ToReverseString() string {
+  result := ""
+
+  for current := list.tail; current != nil; current = current.prev {
+    result += current.value + " "
+  }
+
+  return result + "\n"
 }
 
 func (list *List) PrintReverse() {
-  for current := list.tail; current != nil; current = current.prev {
-    fmt.Printf("%s ", current.value)
-  }
-
-  fmt.Println()
+  fmt.Print(list.ToReverseString())
 }
 
-func (list *List) PrintIndex(index int) {
+func (list *List) IndexString(index int) string {
   if index < 0 {
-    return
+    return ""
   }
 
   current := list.head
+
   for i := 0; i < index && current != nil; i++ {
     current = current.next
   }
-  if current != nil {
-    fmt.Println(current.value)
+
+  if current == nil {
+    return ""
   }
+
+  return current.value + "\n"
+}
+
+func (list *List) PrintIndex(index int) {
+  fmt.Print(list.IndexString(index))
 }
