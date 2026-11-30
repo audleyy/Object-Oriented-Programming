@@ -41,7 +41,10 @@ bool Stack::isEmpty() const {
 }
 
 void Stack::push(const string& value) {
-  head = new Node{value, head};
+  Node* newNode = new Node{value, nullptr};
+
+  newNode->next = head;
+  head = newNode;
 }
 
 bool Stack::pop() {

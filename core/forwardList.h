@@ -10,7 +10,7 @@ class ForwardList : public ISerializable {
 private:
   struct Node {
     string value;
-    Node* next;
+    Node* next = nullptr;
   };
 
   Node* findNode(const string& value) const;

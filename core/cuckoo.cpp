@@ -26,7 +26,22 @@ Cuckoo& Cuckoo::operator=(const Cuckoo& other) {
   if (this == &other) return *this;
 
   Cuckoo copy(other);
-  swapWith(copy);
+
+  size_t oldCapacity = capacity;
+  size_t oldSize = size;
+  size_t oldSeed = seed;
+
+  this->capacity = other.capacity;
+  this->size = other.size;
+  this->seed = other.seed;
+
+  copy.capacity = oldCapacity;
+  copy.size = oldSize;
+  copy.seed = oldSeed;
+
+  filter.swapWith(copy.filter);
+  swap(first, copy.first);
+  swap(second, copy.second);
 
   return *this;
 }

@@ -10,8 +10,8 @@ class List : public ISerializable {
 private:
   struct Node {
     string value;
-    Node* next;
-    Node* prev;
+    Node* next = nullptr;
+    Node* prev = nullptr;
   };
 
   Node* findNode(const string& value) const;

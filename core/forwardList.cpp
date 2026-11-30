@@ -53,7 +53,10 @@ ForwardList::Node* ForwardList::findPrevious(const Node* node) const {
 }
 
 void ForwardList::addToHead(const string& value) {
-  head = new Node{value, head};
+  Node* newNode = new Node{value, nullptr};
+
+  newNode->next = head;
+  head = newNode;
 }
 
 void ForwardList::addToTail(const string& value) {

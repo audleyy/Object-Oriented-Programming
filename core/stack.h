@@ -10,7 +10,7 @@ class Stack : public ISerializable {
 private:
   struct Node {
     string value;
-    Node* next;
+    Node* next = nullptr;
   };
 
   Node* head;

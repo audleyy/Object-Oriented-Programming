@@ -24,7 +24,18 @@ Chaining& Chaining::operator=(const Chaining& other) {
   if (this == &other) return *this;
 
   Chaining copy(other);
-  swapWith(copy);
+
+  size_t oldCapacity = capacity;
+  size_t oldSize = size;
+
+  this->capacity = other.capacity;
+  this->size = other.size;
+
+  copy.capacity = oldCapacity;
+  copy.size = oldSize;
+
+  filter.swapWith(copy.filter);
+  swap(buckets, copy.buckets);
 
   return *this;
 }

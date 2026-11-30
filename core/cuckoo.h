@@ -10,7 +10,7 @@ class Cuckoo : public IHashTable {
 private:
   struct Cell {
     string key;
-    bool occupied;
+    bool occupied = false;
   };
 
   Cuckoo(size_t capacity, size_t seed);

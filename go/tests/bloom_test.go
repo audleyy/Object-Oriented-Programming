@@ -29,12 +29,12 @@ func TestBloomFilterOperations(t *testing.T) {
 func TestBloomFilterCopy(t *testing.T) {
   filter := core.NewBloomFilter(128)
   filter.Add("a")
-  empty := core.NewBloomFilter(0)
 
   clone := filter.Clone()
 
   require.True(t, clone.MightContain("a"))
-  empty = clone.Clone()
+
+  empty := clone.Clone()
 
   require.True(t, empty.MightContain("a"))
 

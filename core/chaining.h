@@ -10,7 +10,7 @@ class Chaining : public IHashTable {
 private:
   struct Node {
     string key;
-    Node* next;
+    Node* next = nullptr;
   };
 
   explicit Chaining(size_t capacity);
