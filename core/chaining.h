@@ -1,0 +1,35 @@
+#ifndef LAB3_CHAINING_H
+#define LAB3_CHAINING_H
+
+#include "bloom.h"
+#include "hashTable.h"
+
+class Chaining : public IHashTable {
+private:
+  struct Node {
+    string key;
+    Node* next;
+  };
+
+  explicit Chaining(size_t capacity);
+  size_t hashIndex(const string& key, size_t capacity) const;
+  bool rehash();
+  void swapWith(Chaining& other);
+
+  size_t capacity;
+  size_t size;
+  BloomFilter filter;
+  Node** buckets;
+
+public:
+  Chaining();
+  Chaining(const Chaining& other);
+  Chaining& operator=(const Chaining& other);
+  ~Chaining() override;
+
+  bool add(const string& key) override;
+  bool contains(const string& key) const override;
+  bool remove(const string& key) override;
+};
+
+#endif

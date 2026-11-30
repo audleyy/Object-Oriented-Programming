@@ -1,0 +1,57 @@
+#include "stack.h"
+
+#include <iostream>
+#include <utility>
+
+using namespace std;
+
+Stack::Stack() : head(nullptr) {}
+
+Stack::Stack(const Stack& other) : Stack() {
+  Node* last = nullptr;
+  for (const Node* current = other.head; current != nullptr; current = current->next) {
+    Node* newNode = new Node{current->value, nullptr};
+    if (last == nullptr) {
+      head = newNode;
+    } else {
+      last->next = newNode;
+    }
+    last = newNode;
+  }
+}
+
+Stack& Stack::operator=(const Stack& other) {
+  if (this == &other) return *this;
+
+  Stack copy(other);
+  swap(head, copy.head);
+  return *this;
+}
+
+Stack::~Stack() {
+  while (!isEmpty()) pop();
+}
+
+bool Stack::isEmpty() const {
+  return head == nullptr;
+}
+
+void Stack::push(const string& value) {
+  head = new Node{value, head};
+}
+
+bool Stack::pop() {
+  if (isEmpty()) return false;
+
+  Node* toDelete = head;
+  head = head->next;
+  delete toDelete;
+  return true;
+}
+
+void Stack::print() const {
+  for (const Node* current = head; current != nullptr; current = current->next) {
+    cout << current->value << ' ';
+  }
+  cout << '\n';
+}

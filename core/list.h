@@ -1,0 +1,43 @@
+#ifndef LAB3_LIST_H
+#define LAB3_LIST_H
+
+#include <string>
+
+using std::string;
+
+class List {
+private:
+  struct Node {
+    string value;
+    Node* next;
+    Node* prev;
+  };
+
+  Node* findNode(const string& value) const;
+  void insertBetween(Node* previous, Node* next, const string& value);
+  void deleteNode(Node* node);
+
+  Node* head;
+  Node* tail;
+
+public:
+  List();
+  List(const List& other);
+  List& operator=(const List& other);
+  ~List();
+
+  void addHead(const string& value);
+  void addTail(const string& value);
+  bool addBefore(const string& target, const string& value);
+  bool addAfter(const string& target, const string& value);
+  bool delHead();
+  bool delTail();
+  bool delBefore(const string& target);
+  bool delAfter(const string& target);
+  bool delCurrent(const string& target);
+  void printRegular() const;
+  void printReverse() const;
+  void printIndex(int index) const;
+};
+
+#endif

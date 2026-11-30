@@ -1,0 +1,16 @@
+#ifndef LAB3_HASH_TABLE_H
+#define LAB3_HASH_TABLE_H
+
+#include <string>
+
+using std::string;
+
+class IHashTable {
+public:
+  virtual ~IHashTable() = default;
+  virtual bool add(const string& key) = 0;
+  virtual bool contains(const string& key) const = 0;
+  virtual bool remove(const string& key) = 0;
+};
+
+#endif
