@@ -97,7 +97,7 @@ bool Cuckoo::contains(const string& key) const {
   return findCell(key) != nullptr;
 }
 
-string Cuckoo::get(string key) const {
+string Cuckoo::get(const string& key) const {
   const Cell* cell = findCell(key);
 
   if (cell == nullptr) return {};
@@ -105,15 +105,18 @@ string Cuckoo::get(string key) const {
   return cell->value;
 }
 
-bool Cuckoo::placeEntry(string key, string value) {
+bool Cuckoo::placeEntry(const string& key, const string& value) {
+  string currentKey = key;
+  string currentValue = value;
+
   Cell* visited[32];
   bool firstTable = true;
 
   for (size_t step = 0; step < 32; ++step) {
     Cell* cells = firstTable ? first : second;
-    Cell& cell = cells[hashIndex(key, firstTable)];
-    cell.key.swap(key);
-    cell.value.swap(value);
+    Cell& cell = cells[hashIndex(currentKey, firstTable)];
+    cell.key.swap(currentKey);
+    cell.value.swap(currentValue);
 
     if (!cell.occupied) {
       cell.occupied = true;
@@ -126,8 +129,8 @@ bool Cuckoo::placeEntry(string key, string value) {
   }
 
   for (size_t step = 32; step > 0; --step) {
-    visited[step - 1]->key.swap(key);
-    visited[step - 1]->value.swap(value);
+    visited[step - 1]->key.swap(currentKey);
+    visited[step - 1]->value.swap(currentValue);
   }
 
   return false;
@@ -142,7 +145,7 @@ bool Cuckoo::copyEntriesTo(Cuckoo& target) const {
   return true;
 }
 
-bool Cuckoo::rebuild(size_t newCapacity, string key, string value) {
+bool Cuckoo::rebuild(size_t newCapacity, const string& key, const string& value) {
   size_t newSeed = seed + 2;
 
   for (int attempt = 1; attempt <= 16 && newCapacity != 0; ++attempt) {
@@ -171,7 +174,7 @@ bool Cuckoo::rebuild(size_t newCapacity, string key, string value) {
   return false;
 }
 
-bool Cuckoo::add(string key, string value) {
+bool Cuckoo::add(const string& key, const string& value) {
   Cell* cell = findCell(key);
 
   if (cell != nullptr) {

@@ -151,7 +151,7 @@ bool RedBlackTree::balanceAfterDeleteLeft(Node*& subtreeRoot) {
 
   sibling->isRed = subtreeRoot->isRed;
   subtreeRoot->isRed = false;
-  sibling->right->isRed = false;
+  if (sibling->right != nullptr) sibling->right->isRed = false;
   rotateLeft(subtreeRoot);
 
   return false;
@@ -189,7 +189,7 @@ bool RedBlackTree::balanceAfterDeleteRight(Node*& subtreeRoot) {
 
   sibling->isRed = subtreeRoot->isRed;
   subtreeRoot->isRed = false;
-  sibling->left->isRed = false;
+  if (sibling->left != nullptr) sibling->left->isRed = false;
   rotateRight(subtreeRoot);
 
   return false;

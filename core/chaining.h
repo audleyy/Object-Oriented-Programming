@@ -31,8 +31,8 @@ public:
   Chaining& operator=(const Chaining& other);
   ~Chaining() override;
 
-  bool add(string key, string value) override;
-  string get(string key) const override;
+  bool add(const string& key, const string& value) override;
+  string get(const string& key) const override;
   bool contains(const string& key) const override;
   bool remove(const string& key) override;
 

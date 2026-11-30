@@ -87,7 +87,7 @@ bool Chaining::contains(const string& key) const {
   return findNode(key) != nullptr;
 }
 
-string Chaining::get(string key) const {
+string Chaining::get(const string& key) const {
   const Node* node = findNode(key);
 
   if (node == nullptr) return {};
@@ -121,7 +121,7 @@ bool Chaining::rehash() {
   return true;
 }
 
-bool Chaining::add(string key, string value) {
+bool Chaining::add(const string& key, const string& value) {
   Node* node = findNode(key);
 
   if (node != nullptr) {

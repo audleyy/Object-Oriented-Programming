@@ -4,7 +4,7 @@ CATCH2 = $(shell pkg-config --cflags --libs catch2)
 SRC = $(wildcard core/*.cpp)
 TESTS = $(wildcard tests/*_test.cpp)
 
-.PHONY: test coverage benchmark lint clean demo
+.PHONY: test coverage benchmark lint clean demo check
 
 test:
 	mkdir -p build
@@ -40,3 +40,8 @@ demo:
 	$(CXX) $(CXXFLAGS) $(SRC) demo/main.cpp -o build/demo
 	./build/demo
 	cd go && go run ./demo
+
+check:
+	$(CXX) $(CXXFLAGS) -Werror -fsyntax-only $(SRC) demo/main.cpp
+	cd go && go build ./core ./demo
+	cd go && go vet ./core ./demo ./benchmarks

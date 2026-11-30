@@ -10,10 +10,10 @@ using namespace std;
 class RedBlackTree : public ISerializable {
 private:
   struct Node {
-    int value;
-    bool isRed;
-    Node* left;
-    Node* right;
+    int value = 0;
+    bool isRed = false;
+    Node* left = nullptr;
+    Node* right = nullptr;
   };
 
   bool isRed(const Node* node) const;

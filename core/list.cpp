@@ -80,16 +80,16 @@ bool List::addAfter(const string& target, const string& value) {
 }
 
 void List::deleteNode(Node* node) {
-  if (node->prev != nullptr) {
-    node->prev->next = node->next;
-  } else {
+  if (node == head) {
     head = node->next;
+  } else {
+    node->prev->next = node->next;
   }
 
-  if (node->next != nullptr) {
-    node->next->prev = node->prev;
-  } else {
+  if (node == tail) {
     tail = node->prev;
+  } else {
+    node->next->prev = node->prev;
   }
 
   delete node;

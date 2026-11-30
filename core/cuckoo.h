@@ -18,9 +18,9 @@ private:
   size_t doubledCapacity(size_t capacity) const;
   size_t hashIndex(const string& key, bool firstTable) const;
   Cell* findCell(const string& key) const;
-  bool placeEntry(string key, string value);
+  bool placeEntry(const string& key, const string& value);
   bool copyEntriesTo(Cuckoo& target) const;
-  bool rebuild(size_t newCapacity, string key, string value);
+  bool rebuild(size_t newCapacity, const string& key, const string& value);
   void swapWith(Cuckoo& other);
 
   size_t capacity;
@@ -36,8 +36,8 @@ public:
   Cuckoo& operator=(const Cuckoo& other);
   ~Cuckoo() override;
 
-  bool add(string key, string value) override;
-  string get(string key) const override;
+  bool add(const string& key, const string& value) override;
+  string get(const string& key) const override;
   bool contains(const string& key) const override;
   bool remove(const string& key) override;
 
