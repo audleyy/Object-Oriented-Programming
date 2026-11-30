@@ -63,22 +63,22 @@ func BenchmarkChaining(b *testing.B) {
   table := core.NewChaining()
 
   for i := 0; i < 100; i++ {
-    if !table.Add("key" + strconv.Itoa(i)) {
+    if !table.Add("key" + strconv.Itoa(i), "value" + strconv.Itoa(i)) {
       b.Fatal("cannot add key")
     }
   }
 
-  var found bool
+  var value string
   b.ResetTimer()
 
   for i := 0; i < b.N; i++ {
-    found = table.Contains("key50")
+    value = table.Get("key50")
   }
 
   b.StopTimer()
 
-  if !found {
-    b.Fatal("key not found")
+  if value != "value50" {
+    b.Fatal("wrong value")
   }
 }
 
@@ -86,22 +86,22 @@ func BenchmarkCuckoo(b *testing.B) {
   table := core.NewCuckoo()
 
   for i := 0; i < 100; i++ {
-    if !table.Add("key" + strconv.Itoa(i)) {
+    if !table.Add("key" + strconv.Itoa(i), "value" + strconv.Itoa(i)) {
       b.Fatal("cannot add key")
     }
   }
 
-  var found bool
+  var value string
   b.ResetTimer()
 
   for i := 0; i < b.N; i++ {
-    found = table.Contains("key50")
+    value = table.Get("key50")
   }
 
   b.StopTimer()
 
-  if !found {
-    b.Fatal("key not found")
+  if value != "value50" {
+    b.Fatal("wrong value")
   }
 }
 

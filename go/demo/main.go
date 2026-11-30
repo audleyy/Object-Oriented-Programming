@@ -167,11 +167,17 @@ func demoChaining() bool {
   original := core.NewChaining()
   restored := core.NewChaining()
 
-  original.Add("apple")
-  original.Add("banana")
-  original.Add("orange")
+  if !original.Add("apple", "red") {
+    return false
+  }
+  if !original.Add("banana", "yellow") {
+    return false
+  }
+  if !original.Add("orange", "orange") {
+    return false
+  }
 
-  fmt.Println("Before: apple banana orange")
+  fmt.Println("Before: apple:red banana:yellow orange:orange")
 
   if !saveAndRestore(original, restored, "../data/go/chaining.json") {
     return false
@@ -180,11 +186,11 @@ func demoChaining() bool {
   fmt.Print("After: ")
 
   for _, key := range []string{"apple", "banana", "orange"} {
-    if !restored.Contains(key) {
+    if !restored.Contains(key) || restored.Get(key) != original.Get(key) {
       return false
     }
 
-    fmt.Print(key, " ")
+    fmt.Print(key, ":", restored.Get(key), " ")
   }
 
   fmt.Println()
@@ -198,11 +204,17 @@ func demoCuckoo() bool {
   original := core.NewCuckoo()
   restored := core.NewCuckoo()
 
-  original.Add("apple")
-  original.Add("banana")
-  original.Add("orange")
+  if !original.Add("apple", "red") {
+    return false
+  }
+  if !original.Add("banana", "yellow") {
+    return false
+  }
+  if !original.Add("orange", "orange") {
+    return false
+  }
 
-  fmt.Println("Before: apple banana orange")
+  fmt.Println("Before: apple:red banana:yellow orange:orange")
 
   if !saveAndRestore(original, restored, "../data/go/cuckoo.json") {
     return false
@@ -211,11 +223,11 @@ func demoCuckoo() bool {
   fmt.Print("After: ")
 
   for _, key := range []string{"apple", "banana", "orange"} {
-    if !restored.Contains(key) {
+    if !restored.Contains(key) || restored.Get(key) != original.Get(key) {
       return false
     }
 
-    fmt.Print(key, " ")
+    fmt.Print(key, ":", restored.Get(key), " ")
   }
 
   fmt.Println()

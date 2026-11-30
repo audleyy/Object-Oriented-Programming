@@ -58,11 +58,11 @@ TEST_CASE("Chaining benchmark", "[benchmark]") {
   Chaining table;
 
   for (int i = 0; i < 100; ++i) {
-    REQUIRE(table.add("key" + to_string(i)));
+    REQUIRE(table.add("key" + to_string(i), "value" + to_string(i)));
   }
 
   BENCHMARK("Chaining") {
-    return table.contains("key50");
+    return table.get("key50");
   };
 }
 
@@ -70,11 +70,11 @@ TEST_CASE("Cuckoo benchmark", "[benchmark]") {
   Cuckoo table;
 
   for (int i = 0; i < 100; ++i) {
-    REQUIRE(table.add("key" + to_string(i)));
+    REQUIRE(table.add("key" + to_string(i), "value" + to_string(i)));
   }
 
   BENCHMARK("Cuckoo") {
-    return table.contains("key50");
+    return table.get("key50");
   };
 }
 

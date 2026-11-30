@@ -33,7 +33,6 @@ func TestBloomFilterCopy(t *testing.T) {
   clone := filter.Clone()
 
   require.True(t, clone.MightContain("a"))
-
   empty := clone.Clone()
 
   require.True(t, empty.MightContain("a"))

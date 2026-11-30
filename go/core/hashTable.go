@@ -2,7 +2,8 @@ package core
 
 type HashTable interface {
   Serializable
-  Add(key string) bool
+  Add(key string, value string) bool
+  Get(key string) string
   Contains(key string) bool
   Remove(key string) bool
 }

@@ -335,11 +335,11 @@ bool Queue::deserialize(const string& filename) {
 bool Chaining::serialize(const string& filename) const {
   ofstream file(filename, ios::binary);
 
-  if (!file.is_open() || !writeHeader(file, "chaining", size)) return false;
+  if (!file.is_open() || !writeHeader(file, "chaining-kv", size)) return false;
 
   for (size_t i = 0; i < capacity; ++i) {
     for (const Node* node = buckets[i]; node != nullptr; node = node->next) {
-      if (!writeString(file, node->key)) return false;
+      if (!writeString(file, node->key) || !writeString(file, node->value)) return false;
     }
   }
 
@@ -350,14 +350,16 @@ bool Chaining::deserialize(const string& filename) {
   ifstream file(filename, ios::binary);
   size_t count;
 
-  if (!readHeader(file, "chaining", count)) return false;
+  if (!readHeader(file, "chaining-kv", count)) return false;
 
   Chaining restored;
 
   for (size_t i = 0; i < count; ++i) {
+    string key;
     string value;
 
-    if (!readString(file, value) || !restored.add(value)) return false;
+    if (!readString(file, key) || !readString(file, value)) return false;
+    if (restored.contains(key) || !restored.add(key, value)) return false;
   }
 
   if (!finishRead(file)) return false;
@@ -451,17 +453,17 @@ bool RedBlackTree::deserialize(const string& filename) {
 bool Cuckoo::serialize(const string& filename) const {
   ofstream file(filename, ios::binary);
 
-  if (!file.is_open() || !writeHeader(file, "cuckoo", capacity)) return false;
+  if (!file.is_open() || !writeHeader(file, "cuckoo-kv", capacity)) return false;
   if (!writeNumber(file, seed)) return false;
 
   for (size_t i = 0; i < capacity; ++i) {
     file.put(first[i].occupied ? 1 : 0);
 
-    if (first[i].occupied && !writeString(file, first[i].key)) return false;
+    if (first[i].occupied && (!writeString(file, first[i].key) || !writeString(file, first[i].value))) return false;
 
     file.put(second[i].occupied ? 1 : 0);
 
-    if (second[i].occupied && !writeString(file, second[i].key)) return false;
+    if (second[i].occupied && (!writeString(file, second[i].key) || !writeString(file, second[i].value))) return false;
   }
 
   return finishWrite(file);
@@ -472,7 +474,7 @@ bool Cuckoo::deserialize(const string& filename) {
   size_t count;
   size_t savedSeed;
 
-  if (!readHeader(file, "cuckoo", count) || count < 2 || (count & (count - 1)) != 0) return false;
+  if (!readHeader(file, "cuckoo-kv", count) || count < 2 || (count & (count - 1)) != 0) return false;
   if (!readNumber(file, savedSeed)) return false;
 
   size_t bytes = count * 2;
@@ -490,12 +492,14 @@ bool Cuckoo::deserialize(const string& filename) {
       if (occupied != 1) return false;
 
       string key;
+      string value;
 
-      if (!readString(file, key) || restored.hashIndex(key, table == 0) != i || restored.contains(key)) return false;
+      if (!readString(file, key) || !readString(file, value)) return false;
+      if (restored.hashIndex(key, table == 0) != i || restored.contains(key)) return false;
 
       Cell* cells = table == 0 ? restored.first : restored.second;
 
-      cells[i] = {key, true};
+      cells[i] = {key, value, true};
       restored.filter.add(key);
       ++restored.size;
     }

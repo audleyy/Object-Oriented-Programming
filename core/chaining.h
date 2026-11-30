@@ -10,11 +10,13 @@ class Chaining : public IHashTable {
 private:
   struct Node {
     string key;
+    string value;
     Node* next = nullptr;
   };
 
   explicit Chaining(size_t capacity);
   size_t hashIndex(const string& key, size_t capacity) const;
+  Node* findNode(const string& key) const;
   bool rehash();
   void swapWith(Chaining& other);
 
@@ -29,7 +31,8 @@ public:
   Chaining& operator=(const Chaining& other);
   ~Chaining() override;
 
-  bool add(const string& key) override;
+  bool add(string key, string value) override;
+  string get(string key) const override;
   bool contains(const string& key) const override;
   bool remove(const string& key) override;
 

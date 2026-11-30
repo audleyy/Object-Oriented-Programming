@@ -15,20 +15,23 @@ func TestChainingEmpty(t *testing.T) {
 
   require.False(t, table.Contains("missing"))
   require.False(t, table.Remove("missing"))
+  require.Equal(t, "", table.Get("missing"))
 }
 
 func TestChainingOperations(t *testing.T) {
   table := core.NewChaining()
 
   for i := 0; i < 500; i++ {
-    require.True(t, table.Add("key" + strconv.Itoa(i)))
+    require.True(t, table.Add("key" + strconv.Itoa(i), "value" + strconv.Itoa(i)))
   }
 
   for i := 0; i < 500; i++ {
     key := "key" + strconv.Itoa(i)
 
     require.True(t, table.Contains(key))
-    require.False(t, table.Add(key))
+    require.Equal(t, "value" + strconv.Itoa(i), table.Get(key))
+    require.True(t, table.Add(key, "updated" + strconv.Itoa(i)))
+    require.Equal(t, "updated" + strconv.Itoa(i), table.Get(key))
 
     if i % 2 == 0 {
       require.True(t, table.Remove(key))
@@ -38,57 +41,69 @@ func TestChainingOperations(t *testing.T) {
 
   for i := 0; i < 500; i++ {
     require.Equal(t, (i % 2 != 0), table.Contains("key" + strconv.Itoa(i)))
+    if i % 2 != 0 {
+      require.Equal(t, "updated" + strconv.Itoa(i), table.Get("key" + strconv.Itoa(i)))
+    }
   }
 }
 
 func TestChainingCopy(t *testing.T) {
   table := core.NewChaining()
 
-  require.True(t, table.Add("key1"))
+  require.True(t, table.Add("key1", "original"))
 
   clone := table.Clone()
 
+  require.Equal(t, "original", clone.Get("key1"))
+  require.True(t, clone.Add("key1", "changed"))
+  require.Equal(t, "original", table.Get("key1"))
   require.True(t, clone.Remove("key1"))
   require.False(t, clone.Contains("key1"))
   require.True(t, table.Contains("key1"))
   clone = table.Clone()
 
   require.True(t, clone.Contains("key1"))
+  require.Equal(t, "original", clone.Get("key1"))
 }
 
 func TestChainingCollision(t *testing.T) {
   collision := core.NewChaining()
 
-  require.True(t, collision.Add("a"))
-  require.True(t, collision.Add("e"))
+  require.True(t, collision.Add("a", "first"))
+  require.True(t, collision.Add("e", "second"))
   require.True(t, collision.Remove("a"))
   require.True(t, collision.Contains("e"))
+  require.Equal(t, "second", collision.Get("e"))
   require.False(t, collision.Contains("a"))
 }
 
 func TestChainingSerialization(t *testing.T) {
   table := core.NewChaining()
 
-  table.Add("alpha beta")
-  table.Add("строка\nnext")
-  table.Add("")
+  require.True(t, table.Add("alpha beta", "value with spaces"))
+  require.True(t, table.Add("строка\nnext", "значение\nnext"))
+  require.True(t, table.Add("", ""))
 
   filename := t.TempDir() + "/chaining.json"
 
   require.True(t, table.Serialize(filename))
 
   restored := core.NewChaining()
-  restored.Add("old")
+  require.True(t, restored.Add("old", "old value"))
 
   require.True(t, restored.Deserialize(filename))
 
   require.True(t, restored.Contains("alpha beta"))
+  require.Equal(t, "value with spaces", restored.Get("alpha beta"))
   require.True(t, restored.Contains("строка\nnext"))
+  require.Equal(t, "значение\nnext", restored.Get("строка\nnext"))
   require.True(t, restored.Contains(""))
+  require.Equal(t, "", restored.Get(""))
   require.False(t, restored.Contains("old"))
 
   require.False(t, restored.Deserialize(filename + "/missing"))
   require.True(t, restored.Contains("alpha beta"))
+  require.Equal(t, "value with spaces", restored.Get("alpha beta"))
 
   bytes, err := os.ReadFile(filename)
 
@@ -98,6 +113,7 @@ func TestChainingSerialization(t *testing.T) {
   require.NoError(t, os.WriteFile(filename, bytes[:len(bytes)-1], 0600))
   require.False(t, restored.Deserialize(filename))
   require.True(t, restored.Contains("alpha beta"))
+  require.Equal(t, "value with spaces", restored.Get("alpha beta"))
 
   damaged, err := os.Create(filename)
 
@@ -107,6 +123,7 @@ func TestChainingSerialization(t *testing.T) {
   require.NoError(t, damaged.Close())
   require.False(t, restored.Deserialize(filename))
   require.True(t, restored.Contains("alpha beta"))
+  require.Equal(t, "value with spaces", restored.Get("alpha beta"))
 
   empty := core.NewChaining()
 

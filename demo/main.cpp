@@ -159,20 +159,20 @@ bool demoChaining() {
   Chaining original;
   Chaining restored;
 
-  original.add("apple");
-  original.add("banana");
-  original.add("orange");
+  if (!original.add("apple", "red")) return false;
+  if (!original.add("banana", "yellow")) return false;
+  if (!original.add("orange", "orange")) return false;
 
-  cout << "Before: apple banana orange\n";
+  cout << "Before: apple:red banana:yellow orange:orange\n";
 
   if (!saveAndRestore(original, restored, "data/cpp/chaining.bin")) return false;
 
   cout << "After: ";
 
   for (string key : {"apple", "banana", "orange"}) {
-    if (!restored.contains(key)) return false;
+    if (!restored.contains(key) || restored.get(key) != original.get(key)) return false;
 
-    cout << key << ' ';
+    cout << key << ':' << restored.get(key) << ' ';
   }
 
   cout << '\n';
@@ -186,20 +186,20 @@ bool demoCuckoo() {
   Cuckoo original;
   Cuckoo restored;
 
-  original.add("apple");
-  original.add("banana");
-  original.add("orange");
+  if (!original.add("apple", "red")) return false;
+  if (!original.add("banana", "yellow")) return false;
+  if (!original.add("orange", "orange")) return false;
 
-  cout << "Before: apple banana orange\n";
+  cout << "Before: apple:red banana:yellow orange:orange\n";
 
   if (!saveAndRestore(original, restored, "data/cpp/cuckoo.bin")) return false;
 
   cout << "After: ";
 
   for (string key : {"apple", "banana", "orange"}) {
-    if (!restored.contains(key)) return false;
+    if (!restored.contains(key) || restored.get(key) != original.get(key)) return false;
 
-    cout << key << ' ';
+    cout << key << ':' << restored.get(key) << ' ';
   }
 
   cout << '\n';
@@ -235,6 +235,8 @@ bool demoBloomFilter() {
 }
 
 int main() {
+  cout << "C++: binary serialization\n";
+
   if (!demoArray()) return 1;
   if (!demoForwardList()) return 1;
   if (!demoList()) return 1;
@@ -244,6 +246,8 @@ int main() {
   if (!demoChaining()) return 1;
   if (!demoCuckoo()) return 1;
   if (!demoBloomFilter()) return 1;
+
+  cout << "\nAll structures restored.\n";
 
   return 0;
 }

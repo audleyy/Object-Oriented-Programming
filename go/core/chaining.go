@@ -2,6 +2,7 @@ package core
 
 type chainNode struct {
   key  string
+  value string
   next *chainNode
 }
 
@@ -35,7 +36,7 @@ func (table *Chaining) Clone() *Chaining {
 
   for i := 0; i < table.capacity; i++ {
     for node := table.buckets[i]; node != nil; node = node.next {
-      result.buckets[i] = &chainNode{node.key, result.buckets[i]}
+      result.buckets[i] = &chainNode{node.key, node.value, result.buckets[i]}
       result.filter.Add(node.key)
     }
   }
@@ -55,9 +56,9 @@ func (table *Chaining) hashIndex(key string, capacity int) int {
   return int(hash % uint(capacity))
 }
 
-func (table *Chaining) Contains(key string) bool {
+func (table *Chaining) findNode(key string) *chainNode {
   if !table.filter.MightContain(key) {
-    return false
+    return nil
   }
 
   index := table.hashIndex(key, table.capacity)
@@ -65,13 +66,27 @@ func (table *Chaining) Contains(key string) bool {
 
   for current != nil {
     if current.key == key {
-      return true
+      return current
     }
 
     current = current.next
   }
 
-  return false
+  return nil
+}
+
+func (table *Chaining) Contains(key string) bool {
+  return table.findNode(key) != nil
+}
+
+func (table *Chaining) Get(key string) string {
+  node := table.findNode(key)
+
+  if node == nil {
+    return ""
+  }
+
+  return node.value
 }
 
 func (table *Chaining) rehash() bool {
@@ -105,15 +120,19 @@ func (table *Chaining) rehash() bool {
   return true
 }
 
-func (table *Chaining) Add(key string) bool {
+func (table *Chaining) Add(key string, value string) bool {
   if table.capacity == 0 {
     table.capacity = 4
     table.buckets = make([]*chainNode, table.capacity)
     table.filter = *NewBloomFilter(table.capacity * 16)
   }
 
-  if table.Contains(key) {
-    return false
+  node := table.findNode(key)
+
+  if node != nil {
+    node.value = value
+
+    return true
   }
 
   if table.size+1 > table.capacity*3/4 && !table.rehash() {
@@ -122,7 +141,7 @@ func (table *Chaining) Add(key string) bool {
 
   index := table.hashIndex(key, table.capacity)
 
-  table.buckets[index] = &chainNode{key, table.buckets[index]}
+  table.buckets[index] = &chainNode{key, value, table.buckets[index]}
   table.size++
   table.filter.Add(key)
 

@@ -12,7 +12,7 @@ Chaining::Chaining(size_t capacity)
 Chaining::Chaining(const Chaining& other) : Chaining(other.capacity) {
   for (size_t i = 0; i < capacity; ++i) {
     for (const Node* node = other.buckets[i]; node != nullptr; node = node->next) {
-      buckets[i] = new Node{node->key, buckets[i]};
+      buckets[i] = new Node{node->key, node->value, buckets[i]};
       filter.add(node->key);
     }
   }
@@ -69,18 +69,30 @@ size_t Chaining::hashIndex(const string& key, size_t capacity) const {
   return hash % capacity;
 }
 
-bool Chaining::contains(const string& key) const {
-  if (!filter.mightContain(key)) return false;
+Chaining::Node* Chaining::findNode(const string& key) const {
+  if (!filter.mightContain(key)) return nullptr;
 
-  const Node* current = buckets[hashIndex(key, capacity)];
+  Node* current = buckets[hashIndex(key, capacity)];
 
   while (current != nullptr) {
-    if (current->key == key) return true;
+    if (current->key == key) return current;
 
     current = current->next;
   }
 
-  return false;
+  return nullptr;
+}
+
+bool Chaining::contains(const string& key) const {
+  return findNode(key) != nullptr;
+}
+
+string Chaining::get(string key) const {
+  const Node* node = findNode(key);
+
+  if (node == nullptr) return {};
+
+  return node->value;
 }
 
 bool Chaining::rehash() {
@@ -109,13 +121,20 @@ bool Chaining::rehash() {
   return true;
 }
 
-bool Chaining::add(const string& key) {
-  if (contains(key)) return false;
+bool Chaining::add(string key, string value) {
+  Node* node = findNode(key);
+
+  if (node != nullptr) {
+    node->value = value;
+
+    return true;
+  }
+
   if (size + 1 > capacity * 3 / 4 && !rehash()) return false;
 
   size_t index = hashIndex(key, capacity);
 
-  buckets[index] = new Node{key, buckets[index]};
+  buckets[index] = new Node{key, value, buckets[index]};
   ++size;
   filter.add(key);
 

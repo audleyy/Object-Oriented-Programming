@@ -206,29 +206,43 @@ func (queue *Queue) Deserialize(filename string) bool {
   return true
 }
 
+type entryRecord struct {
+  Key string
+  Value string
+}
+
+type chainingFile struct {
+  Type string
+  Entries []entryRecord
+}
+
 func (table *Chaining) Serialize(filename string) bool {
-  values := make([]string, 0)
+  entries := make([]entryRecord, 0)
 
   for i := 0; i < table.capacity; i++ {
     for node := table.buckets[i]; node != nil; node = node.next {
-      values = append(values, node.key)
+      if !utf8.ValidString(node.key) || !utf8.ValidString(node.value) {
+        return false
+      }
+
+      entries = append(entries, entryRecord{node.key, node.value})
     }
   }
 
-  return saveStrings(filename, "chaining", values)
+  return saveJSON(filename, chainingFile{"chaining-kv", entries})
 }
 
 func (table *Chaining) Deserialize(filename string) bool {
-  values, ok := loadStrings(filename, "chaining")
+  var data chainingFile
 
-  if !ok {
+  if !loadJSON(filename, &data) || data.Type != "chaining-kv" || data.Entries == nil {
     return false
   }
 
   restored := NewChaining()
 
-  for _, value := range values {
-    if !restored.Add(value) {
+  for _, entry := range data.Entries {
+    if restored.Contains(entry.Key) || !restored.Add(entry.Key, entry.Value) {
       return false
     }
   }
@@ -347,6 +361,7 @@ func (tree *RedBlackTree) Deserialize(filename string) bool {
 
 type cellRecord struct {
   Key string
+  Value string
   Occupied bool
 }
 
@@ -369,21 +384,22 @@ func (table *Cuckoo) Serialize(filename string) bool {
   second := make([]cellRecord, table.capacity)
 
   for i := 0; i < table.capacity; i++ {
-    if !utf8.ValidString(table.first[i].key) || !utf8.ValidString(table.second[i].key) {
+    if !utf8.ValidString(table.first[i].key) || !utf8.ValidString(table.second[i].key) ||
+       !utf8.ValidString(table.first[i].value) || !utf8.ValidString(table.second[i].value) {
       return false
     }
 
-    first[i] = cellRecord{table.first[i].key, table.first[i].occupied}
-    second[i] = cellRecord{table.second[i].key, table.second[i].occupied}
+    first[i] = cellRecord{table.first[i].key, table.first[i].value, table.first[i].occupied}
+    second[i] = cellRecord{table.second[i].key, table.second[i].value, table.second[i].occupied}
   }
 
-  return saveJSON(filename, cuckooFile{"cuckoo", table.capacity, table.seed, first, second})
+  return saveJSON(filename, cuckooFile{"cuckoo-kv", table.capacity, table.seed, first, second})
 }
 
 func (table *Cuckoo) restoreCells(records []cellRecord, cells []cuckooCell, firstTable bool) bool {
   for i, record := range records {
     if !record.Occupied {
-      if record.Key != "" {
+      if record.Key != "" || record.Value != "" {
         return false
       }
       continue
@@ -393,7 +409,7 @@ func (table *Cuckoo) restoreCells(records []cellRecord, cells []cuckooCell, firs
       return false
     }
 
-    cells[i] = cuckooCell{record.Key, true}
+    cells[i] = cuckooCell{record.Key, record.Value, true}
     table.filter.Add(record.Key)
     table.size++
   }
@@ -404,7 +420,7 @@ func (table *Cuckoo) restoreCells(records []cellRecord, cells []cuckooCell, firs
 func (table *Cuckoo) Deserialize(filename string) bool {
   var data cuckooFile
 
-  if !loadJSON(filename, &data) || data.Type != "cuckoo" {
+  if !loadJSON(filename, &data) || data.Type != "cuckoo-kv" {
     return false
   }
 

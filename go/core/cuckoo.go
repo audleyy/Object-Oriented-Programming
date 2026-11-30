@@ -2,6 +2,7 @@ package core
 
 type cuckooCell struct {
   key      string
+  value    string
   occupied bool
 }
 
@@ -96,7 +97,17 @@ func (table *Cuckoo) Contains(key string) bool {
   return table.findCell(key) != nil
 }
 
-func (table *Cuckoo) placeKey(key string) bool {
+func (table *Cuckoo) Get(key string) string {
+  cell := table.findCell(key)
+
+  if cell == nil {
+    return ""
+  }
+
+  return cell.value
+}
+
+func (table *Cuckoo) placeEntry(key string, value string) bool {
   var visited [32]*cuckooCell
   firstTable := true
 
@@ -109,9 +120,12 @@ func (table *Cuckoo) placeKey(key string) bool {
 
     cell := &cells[table.hashIndex(key, firstTable)]
     oldKey := cell.key
+    oldValue := cell.value
 
     cell.key = key
+    cell.value = value
     key = oldKey
+    value = oldValue
 
     if !cell.occupied {
       cell.occupied = true
@@ -126,21 +140,24 @@ func (table *Cuckoo) placeKey(key string) bool {
   for step := 32; step > 0; step-- {
     cell := visited[step-1]
     oldKey := cell.key
+    oldValue := cell.value
 
     cell.key = key
+    cell.value = value
     key = oldKey
+    value = oldValue
   }
 
   return false
 }
 
-func (table *Cuckoo) copyKeysTo(target *Cuckoo) bool {
+func (table *Cuckoo) copyEntriesTo(target *Cuckoo) bool {
   for i := 0; i < table.capacity; i++ {
-    if table.first[i].occupied && !target.placeKey(table.first[i].key) {
+    if table.first[i].occupied && !target.placeEntry(table.first[i].key, table.first[i].value) {
       return false
     }
 
-    if table.second[i].occupied && !target.placeKey(table.second[i].key) {
+    if table.second[i].occupied && !target.placeEntry(table.second[i].key, table.second[i].value) {
       return false
     }
   }
@@ -148,13 +165,13 @@ func (table *Cuckoo) copyKeysTo(target *Cuckoo) bool {
   return true
 }
 
-func (table *Cuckoo) rebuild(newCapacity int, key string) bool {
+func (table *Cuckoo) rebuild(newCapacity int, key string, value string) bool {
   newSeed := table.seed + 2
 
   for attempt := 1; attempt <= 16 && newCapacity != 0; attempt++ {
     next := newCuckoo(newCapacity, newSeed)
 
-    if table.copyKeysTo(next) && next.placeKey(key) {
+    if table.copyEntriesTo(next) && next.placeEntry(key, value) {
       next.size = table.size + 1
 
       for i := 0; i < next.capacity; i++ {
@@ -187,7 +204,7 @@ func (table *Cuckoo) rebuild(newCapacity int, key string) bool {
   return false
 }
 
-func (table *Cuckoo) Add(key string) bool {
+func (table *Cuckoo) Add(key string, value string) bool {
   if table.capacity == 0 {
     table.capacity = 2
     table.seed = 1
@@ -196,16 +213,20 @@ func (table *Cuckoo) Add(key string) bool {
     table.second = make([]cuckooCell, table.capacity)
   }
 
-  if table.Contains(key) {
-    return false
+  cell := table.findCell(key)
+
+  if cell != nil {
+    cell.value = value
+
+    return true
   }
 
   if table.size+1 > table.capacity*4/5 {
-    return table.rebuild(doubledCapacity(table.capacity), key)
+    return table.rebuild(doubledCapacity(table.capacity), key, value)
   }
 
-  if !table.placeKey(key) {
-    return table.rebuild(table.capacity, key)
+  if !table.placeEntry(key, value) {
+    return table.rebuild(table.capacity, key, value)
   }
 
   table.size++
@@ -230,6 +251,7 @@ func (table *Cuckoo) Remove(key string) bool {
   }
 
   cell.key = ""
+  cell.value = ""
   cell.occupied = false
   table.size--
 
