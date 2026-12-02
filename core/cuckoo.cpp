@@ -59,14 +59,6 @@ void Cuckoo::swapWith(Cuckoo& other) {
   swap(second, other.second);
 }
 
-size_t Cuckoo::doubledCapacity(size_t capacity) const {
-  size_t bitCount = capacity * 32;
-
-  if (bitCount / 32 != capacity) return 0;
-
-  return capacity * 2;
-}
-
 size_t Cuckoo::hashIndex(const string& key, bool firstTable) const {
   size_t prime = 1000000007;
   size_t multiplier = ((seed % prime) + (firstTable ? 31 : 32)) % prime;
@@ -167,7 +159,7 @@ bool Cuckoo::rebuild(size_t newCapacity, const string& key, const string& value)
     newSeed += 2;
 
     if (attempt < 16 && attempt % 4 == 0) {
-      newCapacity = doubledCapacity(newCapacity);
+      newCapacity = newCapacity * 2;
     }
   }
 
@@ -184,7 +176,7 @@ bool Cuckoo::add(const string& key, const string& value) {
   }
 
   if (size + 1 > capacity * 4 / 5) {
-    return rebuild(doubledCapacity(capacity), key, value);
+    return rebuild(capacity * 2, key, value);
   }
 
   if (!placeEntry(key, value)) return rebuild(capacity, key, value);

@@ -96,10 +96,6 @@ string Chaining::get(const string& key) const {
 }
 
 bool Chaining::rehash() {
-  size_t bitCount = capacity * 32;
-
-  if (bitCount / 32 != capacity) return false;
-
   Chaining expanded(capacity * 2);
 
   for (size_t i = 0; i < capacity; ++i) {

@@ -15,7 +15,7 @@
 
 using namespace std;
 
-static bool writeNumber(ostream& file, size_t number) {
+bool writeNumber(ostream& file, size_t number) {
   char bytes[sizeof(number)];
   memcpy(bytes, &number, sizeof(number));
 
@@ -24,7 +24,7 @@ static bool writeNumber(ostream& file, size_t number) {
   return file.good();
 }
 
-static bool readNumber(istream& file, size_t& number) {
+bool readNumber(istream& file, size_t& number) {
   char bytes[sizeof(number)];
 
   if (!file.read(bytes, sizeof(number))) return false;
@@ -34,7 +34,7 @@ static bool readNumber(istream& file, size_t& number) {
   return true;
 }
 
-static bool writeValue(ostream& file, int value) {
+bool writeValue(ostream& file, int value) {
   char bytes[sizeof(value)];
   memcpy(bytes, &value, sizeof(value));
 
@@ -43,7 +43,7 @@ static bool writeValue(ostream& file, int value) {
   return file.good();
 }
 
-static bool readValue(istream& file, int& value) {
+bool readValue(istream& file, int& value) {
   char bytes[sizeof(value)];
 
   if (!file.read(bytes, sizeof(value))) return false;
@@ -53,7 +53,7 @@ static bool readValue(istream& file, int& value) {
   return true;
 }
 
-static bool hasBytes(istream& file, size_t count) {
+bool hasBytes(istream& file, size_t count) {
   streampos current = file.tellg();
 
   if (current < 0) return false;
@@ -69,7 +69,7 @@ static bool hasBytes(istream& file, size_t count) {
   return count <= remaining;
 }
 
-static bool writeString(ostream& file, const string& value) {
+bool writeString(ostream& file, const string& value) {
   if (!writeNumber(file, value.size())) return false;
 
   file.write(value.data(), value.size());
@@ -77,7 +77,7 @@ static bool writeString(ostream& file, const string& value) {
   return file.good();
 }
 
-static bool readString(istream& file, string& value) {
+bool readString(istream& file, string& value) {
   size_t length;
 
   if (!readNumber(file, length) || !hasBytes(file, length)) return false;
@@ -89,33 +89,30 @@ static bool readString(istream& file, string& value) {
   return file.good();
 }
 
-static bool writeHeader(ostream& file, const string& type, size_t count) {
-  if (!writeString(file, "LAB3-2")) return false;
+bool writeHeader(ostream& file, const string& type, size_t count) {
   if (!writeString(file, type)) return false;
 
   return writeNumber(file, count);
 }
 
-static bool readHeader(ifstream& file, const string& type, size_t& count) {
+bool readHeader(ifstream& file, const string& type, size_t& count) {
   if (!file.is_open()) return false;
 
-  string magic;
   string name;
 
-  if (!readString(file, magic) || magic != "LAB3-2") return false;
   if (!readString(file, name) || name != type) return false;
   if (!readNumber(file, count)) return false;
 
   return hasBytes(file, count);
 }
 
-static bool finishWrite(ofstream& file) {
+bool finishWrite(ofstream& file) {
   file.close();
 
   return !file.fail();
 }
 
-static bool finishRead(istream& file) {
+bool finishRead(istream& file) {
   return file.peek() == EOF && file.eof() && !file.bad();
 }
 
@@ -474,13 +471,11 @@ bool Cuckoo::deserialize(const string& filename) {
   size_t count;
   size_t savedSeed;
 
-  if (!readHeader(file, "cuckoo-kv", count) || count < 2 || (count & (count - 1)) != 0) return false;
+  if (!readHeader(file, "cuckoo-kv", count)) return false;
   if (!readNumber(file, savedSeed)) return false;
 
   size_t bytes = count * 2;
   size_t bitCount = count * 16;
-
-  if (bytes / 2 != count || bitCount / 16 != count || !hasBytes(file, bytes)) return false;
 
   Cuckoo restored(count, savedSeed);
 

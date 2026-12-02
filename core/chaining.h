@@ -14,16 +14,16 @@ private:
     Node* next = nullptr;
   };
 
+  size_t capacity;
+  size_t size;
+  BloomFilter filter;
+  Node** buckets;
+
   explicit Chaining(size_t capacity);
   size_t hashIndex(const string& key, size_t capacity) const;
   Node* findNode(const string& key) const;
   bool rehash();
   void swapWith(Chaining& other);
-
-  size_t capacity;
-  size_t size;
-  BloomFilter filter;
-  Node** buckets;
 
 public:
   Chaining();

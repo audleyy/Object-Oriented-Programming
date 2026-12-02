@@ -15,7 +15,6 @@ private:
   };
 
   Cuckoo(size_t capacity, size_t seed);
-  size_t doubledCapacity(size_t capacity) const;
   size_t hashIndex(const string& key, bool firstTable) const;
   Cell* findCell(const string& key) const;
   bool placeEntry(const string& key, const string& value);

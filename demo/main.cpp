@@ -235,8 +235,6 @@ bool demoBloomFilter() {
 }
 
 int main() {
-  cout << "C++: binary serialization\n";
-
   if (!demoArray()) return 1;
   if (!demoForwardList()) return 1;
   if (!demoList()) return 1;
@@ -246,8 +244,6 @@ int main() {
   if (!demoChaining()) return 1;
   if (!demoCuckoo()) return 1;
   if (!demoBloomFilter()) return 1;
-
-  cout << "\nAll structures restored.\n";
 
   return 0;
 }
