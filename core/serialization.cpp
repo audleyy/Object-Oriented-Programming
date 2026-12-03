@@ -474,9 +474,6 @@ bool Cuckoo::deserialize(const string& filename) {
   if (!readHeader(file, "cuckoo-kv", count)) return false;
   if (!readNumber(file, savedSeed)) return false;
 
-  size_t bytes = count * 2;
-  size_t bitCount = count * 16;
-
   Cuckoo restored(count, savedSeed);
 
   for (size_t i = 0; i < count; ++i) {
